@@ -1,0 +1,41 @@
+name: Build FaceQueue IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build unsigned archive
+        run: |
+          xcodebuild \
+            -project FaceQueue.xcodeproj \
+            -scheme FaceQueue \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/FaceQueue.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Export unsigned IPA payload
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          APP_PATH="$RUNNER_TEMP/FaceQueue.xcarchive/Products/Applications/FaceQueue.app"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          /usr/bin/zip -r "$GITHUB_WORKSPACE/FaceQueue-unsigned.ipa" Payload
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FaceQueue-unsigned-IPA
+          path: FaceQueue-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
