@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct ContentView: View {
     @EnvironmentObject private var queue: CallQueue
@@ -106,7 +107,8 @@ struct ContentView: View {
 
             Text(queue.currentNumber ?? "No number selected")
                 .font(.system(size: 23, weight: .semibold, design: .rounded))
-                .foregroundStyle(queue.currentNumber == nil ? .secondary : .white)
+                .foregroundStyle(.white)
+                .opacity(queue.currentNumber == nil ? 0.5 : 1)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
 
